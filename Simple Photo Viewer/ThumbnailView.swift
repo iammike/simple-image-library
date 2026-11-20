@@ -11,19 +11,15 @@ import Photos
 struct ThumbnailView: View {
     @State private var thumbnailImage: UIImage? = nil
     let asset: PHAsset
+    /// The cell's side in points, from the grid's layout. The cell fills its column
+    /// either way; this sizes the image request so it is sharp at that size.
+    let side: CGFloat
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-    /// iPad cells are a fixed 200pt, which its grid columns never fall below. A phone
-    /// column is narrower than that, so there the cell takes the column's width instead.
-    private var fixedSide: CGFloat? {
-        horizontalSizeClass == .compact ? nil : 200
-    }
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
-            .frame(width: fixedSide, height: fixedSide)
             .overlay {
                 if let image = thumbnailImage {
                     Image(uiImage: image)
@@ -46,6 +42,13 @@ struct ThumbnailView: View {
             .accessibilityLabel(accessibilityDescription)
             .onAppear {
                 loadThumbnailImage()
+            }
+            // The grid re-flows when the window changes size. A cell that grew past
+            // what its image was requested at asks again rather than going soft.
+            .onChange(of: side) { oldSide, newSide in
+                if newSide > oldSide {
+                    loadThumbnailImage()
+                }
             }
     }
 
@@ -90,7 +93,11 @@ struct ThumbnailView: View {
         options.deliveryMode = .opportunistic
         options.resizeMode = .exact
 
-        manager.requestImage(for: asset, targetSize: CGSize(width: 200, height: 200), contentMode: .aspectFill, options: options) { image, _ in
+        // Pixels, not points: a 200-point request was soft on every Retina screen.
+        let pixels = max(side, ThumbnailGridLayout.minimumSide) * displayScale
+        let target = CGSize(width: pixels, height: pixels)
+
+        manager.requestImage(for: asset, targetSize: target, contentMode: .aspectFill, options: options) { image, _ in
             DispatchQueue.main.async {
                 self.thumbnailImage = image
             }

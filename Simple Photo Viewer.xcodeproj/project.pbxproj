@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		211746014272465DB1D7558A /* ParentalGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218172395DC14FA4A9F6C819 /* ParentalGateTests.swift */; };
 		269B77DB8F473850A2AA75B2 /* AlbumColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56EAA2D0CEB59DC2E9696385 /* AlbumColorTests.swift */; };
+		7A1C0E5F2C9B4D11A0E3B203 /* ThumbnailGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5F2C9B4D11A0E3B204 /* ThumbnailGridLayoutTests.swift */; };
 		2E44B6E971174926B0318C93 /* AlbumNameTextSizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337446C61AE148BC996CCA9C /* AlbumNameTextSizeTests.swift */; };
 		30B850068B81E67BCD26D213 /* ParentalGateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC45ACF66899377928AF5286 /* ParentalGateUITests.swift */; };
 		E3F4A5B6C7D8E9FAABBCCDDE /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A5B6C7D8E9FAABBCCDDEEF /* AccessibilityUITests.swift */; };
@@ -51,6 +52,7 @@
 		EF6CA37F2B5EBEE2005CBF54 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EF6CA37E2B5EBEE2005CBF54 /* PrivacyInfo.xcprivacy */; };
 		EF6CA3832B5EBEE2005CBF53 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF6CA3822B5EBEE2005CBF53 /* Preview Assets.xcassets */; };
 		EF6CA38C2B5EC204005CBF53 /* ThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6CA38B2B5EC204005CBF53 /* ThumbnailView.swift */; };
+		7A1C0E5F2C9B4D11A0E3B201 /* ThumbnailGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5F2C9B4D11A0E3B202 /* ThumbnailGridLayout.swift */; };
 		EF6CA38E2B5EC229005CBF53 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6CA38D2B5EC229005CBF53 /* DetailView.swift */; };
 		EF7A389E2BE2B915009FE703 /* InitialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7A389D2BE2B915009FE703 /* InitialView.swift */; };
 		EF7A38A02BE2B951009FE703 /* MainUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7A389F2BE2B951009FE703 /* MainUI.swift */; };
@@ -106,6 +108,7 @@
 		56CF853E6B033E0EC20CBDFF /* SetupExitUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupExitUITests.swift; sourceTree = "<group>"; };
 		56CF853E6B033E0EC20CBE01 /* AppStoreScreenshots.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppStoreScreenshots.swift; sourceTree = "<group>"; };
 		56EAA2D0CEB59DC2E9696385 /* AlbumColorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlbumColorTests.swift; sourceTree = "<group>"; };
+		7A1C0E5F2C9B4D11A0E3B204 /* ThumbnailGridLayoutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThumbnailGridLayoutTests.swift; sourceTree = "<group>"; };
 		6217792CE256837FF4FE1B5F /* SanityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SanityTests.swift; sourceTree = "<group>"; };
 		7058A1C60C894C7E864E6D97 /* SetupModeMigrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupModeMigrationTests.swift; sourceTree = "<group>"; };
 		73A6E3798D501119A2EEF4C3 /* AccessibilityTreeDumps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccessibilityTreeDumps.swift; sourceTree = "<group>"; };
@@ -134,6 +137,7 @@
 		EF6CA3802B5EBEE2005CBF53 /* Simple_Photo_Viewer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Simple_Photo_Viewer.entitlements; sourceTree = "<group>"; };
 		EF6CA3822B5EBEE2005CBF53 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		EF6CA38B2B5EC204005CBF53 /* ThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailView.swift; sourceTree = "<group>"; };
+		7A1C0E5F2C9B4D11A0E3B202 /* ThumbnailGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailGridLayout.swift; sourceTree = "<group>"; };
 		EF6CA38D2B5EC229005CBF53 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		EF7A389D2BE2B915009FE703 /* InitialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitialView.swift; sourceTree = "<group>"; };
 		EF7A389F2BE2B951009FE703 /* MainUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainUI.swift; sourceTree = "<group>"; };
@@ -220,6 +224,7 @@
 			children = (
 				6217792CE256837FF4FE1B5F /* SanityTests.swift */,
 				56EAA2D0CEB59DC2E9696385 /* AlbumColorTests.swift */,
+				7A1C0E5F2C9B4D11A0E3B204 /* ThumbnailGridLayoutTests.swift */,
 				337446C61AE148BC996CCA9C /* AlbumNameTextSizeTests.swift */,
 				D23E785E5D1DC60108960F71 /* AlbumSettingsTests.swift */,
 				7058A1C60C894C7E864E6D97 /* SetupModeMigrationTests.swift */,
@@ -268,6 +273,7 @@
 				EF7A389F2BE2B951009FE703 /* MainUI.swift */,
 				EFCDF8B32B60259B0007C3BB /* ThumbnailListView.swift */,
 				EF6CA38B2B5EC204005CBF53 /* ThumbnailView.swift */,
+				7A1C0E5F2C9B4D11A0E3B202 /* ThumbnailGridLayout.swift */,
 				EFCDF8B72B6026620007C3BB /* ViewModel.swift */,
 				EF6CA37A2B5EBEE0005CBF53 /* Simple_Photo_ViewerApp.swift */,
 				EF6CA37E2B5EBEE2005CBF53 /* Assets.xcassets */,
@@ -445,6 +451,7 @@
 			files = (
 				7D0BE497DA0E67BA33371ADF /* SanityTests.swift in Sources */,
 				269B77DB8F473850A2AA75B2 /* AlbumColorTests.swift in Sources */,
+				7A1C0E5F2C9B4D11A0E3B203 /* ThumbnailGridLayoutTests.swift in Sources */,
 				2E44B6E971174926B0318C93 /* AlbumNameTextSizeTests.swift in Sources */,
 				59CC35C7E0EEB24ED0BD8D7B /* AlbumSettingsTests.swift in Sources */,
 				7C2ABDF954EF4B6A88ED8386 /* SetupModeMigrationTests.swift in Sources */,
@@ -462,6 +469,7 @@
 				EF6CA37D2B5EBEE0005CBF53 /* ContentView.swift in Sources */,
 				EF7A38A02BE2B951009FE703 /* MainUI.swift in Sources */,
 				EF6CA38C2B5EC204005CBF53 /* ThumbnailView.swift in Sources */,
+				7A1C0E5F2C9B4D11A0E3B201 /* ThumbnailGridLayout.swift in Sources */,
 				EFCDF8C02B614CBC0007C3BB /* LoadingView.swift in Sources */,
 				EFCDF8BE2B614CA90007C3BB /* AccessDeniedView.swift in Sources */,
 				EFCDF8BC2B614C280007C3BB /* MainContentView.swift in Sources */,
