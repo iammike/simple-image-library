@@ -55,6 +55,10 @@ Things worth knowing before changing the code:
 - iPad keeps the split view it has always had. iPhone pushes. The two are branched
   on the horizontal size class in `MainUI`, and the iPad side is meant to stay as it
   is: the app's users do not like change.
+- The window can change size while the app runs: iPad multitasking, and a foldable
+  iPhone (iPhone Duo) folding or unfolding, which also flips the size class and so
+  the `MainUI` branch. Size layout from the view or its environment, never from
+  `UIScreen.main`, which does not follow the window and can describe the other display.
 - The 1.5 release kept its settings in the iOS Settings app and its setup flag under a
   different key. `ViewModel.migrateSetupModeKey` carries a configured device across
   the upgrade, and the upgrade path is part of the release checklist.

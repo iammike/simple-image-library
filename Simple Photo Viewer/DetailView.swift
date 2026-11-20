@@ -28,6 +28,11 @@ struct DetailView: View {
     @GestureState private var scaleState: CGFloat = 1.0
     @GestureState private var offsetState = CGSize.zero
 
+    /// The viewer's own size, not the screen's. On a foldable iPhone the window
+    /// changes size when it folds or unfolds, and UIScreen.main can name the
+    /// other display, so zoom and pan limits come from here.
+    @State private var viewSize: CGSize = .zero
+
     @State private var swipeDirection: SwipeDirection = .right // need to set an initial direction for the first asset loaded to work
 
     /// A swipe past either end nudges the picture this far and springs it back, so
@@ -68,6 +73,20 @@ struct DetailView: View {
         .background(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .edgesIgnoringSafeArea(.all)
+        .background(
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear { viewSize = geometry.size }
+                    .onChange(of: geometry.size) { _, newSize in
+                        // A zoomed picture's offset was clamped to the old size, so a
+                        // fold or unfold could leave it off screen: start over at fit.
+                        if viewSize != .zero && newSize != viewSize {
+                            resetZoom()
+                        }
+                        viewSize = newSize
+                    }
+            }
+        )
         .highPriorityGesture(
             isZoomed ? nil : swipeGesture
         )
@@ -293,8 +312,8 @@ struct DetailView: View {
                 let clampedScale = min(max(newScale, 1.0), 8.0)
 
                 if clampedScale < scale {
-                    let screenWidth = UIScreen.main.bounds.width
-                    let screenHeight = UIScreen.main.bounds.height
+                    let screenWidth = viewSize.width
+                    let screenHeight = viewSize.height
                     let imageWidth = screenWidth * clampedScale
                     let imageHeight = screenHeight * clampedScale
 
@@ -335,11 +354,15 @@ struct DetailView: View {
         TapGesture(count: 2)
             .onEnded {
                 withAnimation {
-                    scale = 1.0
-                    offset = CGSize.zero
-                    isZoomed = false
+                    resetZoom()
                 }
             }
+    }
+
+    private func resetZoom() {
+        scale = 1.0
+        offset = CGSize.zero
+        isZoomed = false
     }
 
     /// - Parameter direction: 1 nudges the picture to the right, -1 to the left.

@@ -11,6 +11,8 @@ import Photos
 struct AlbumCoverView: View {
     let asset: PHAsset?
     let size: CGFloat
+
+    @Environment(\.displayScale) private var displayScale
     /// The album's assigned color, drawn as a ring around the cover.
     var accentColor: Color?
 
@@ -51,7 +53,7 @@ struct AlbumCoverView: View {
         options.deliveryMode = .opportunistic
         options.resizeMode = .fast
 
-        let scale = UIScreen.main.scale
+        let scale = displayScale
         let target = CGSize(width: size * scale, height: size * scale)
 
         PHImageManager.default().requestImage(
