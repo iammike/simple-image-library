@@ -13,13 +13,17 @@ struct ThumbnailListView: View {
     @Binding var selectedAsset: PHAsset?
     @Binding var isDetailViewPresented: Bool
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-    private var minThumbnailWidth: CGFloat {
-        horizontalSizeClass == .compact ? 115 : 200
-    }
+    private let gridPadding: CGFloat = 16
 
     var body: some View {
+        // Measured from the space the grid is given, so it re-flows when that space
+        // changes: rotation, iPad multitasking, or a foldable iPhone opening or closing.
+        GeometryReader { geometry in
+            grid(layout: ThumbnailGridLayout(width: geometry.size.width - gridPadding * 2))
+        }
+    }
+
+    private func grid(layout: ThumbnailGridLayout) -> some View {
         ScrollView {
             // On iPad the photo pane is what an adult is looking at after hiding
             // everything, so the explanation belongs here too.
@@ -31,10 +35,16 @@ struct ThumbnailListView: View {
                 EmptyAlbumView()
             }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: minThumbnailWidth))]) {
+            LazyVGrid(
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: ThumbnailGridLayout.spacing),
+                    count: layout.columns
+                ),
+                spacing: ThumbnailGridLayout.spacing
+            ) {
                 ForEach(viewModel.images, id: \.localIdentifier) { asset in
                     ZStack {
-                        ThumbnailView(asset: asset)
+                        ThumbnailView(asset: asset, side: layout.side)
                             .onTapGesture {
                                 self.selectedAsset = asset
                                 self.isDetailViewPresented = true
@@ -47,7 +57,7 @@ struct ThumbnailListView: View {
                     }
                 }
             }
-            .padding()
+            .padding(gridPadding)
         }
         .refreshable {
             viewModel.refreshThumbnails()
