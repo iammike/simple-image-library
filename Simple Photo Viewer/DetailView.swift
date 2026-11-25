@@ -76,16 +76,17 @@ struct DetailView: View {
         .background(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .edgesIgnoringSafeArea(.all)
-        // Outside the full-bleed area so the button can see the safe area. Laid out
-        // from the screen edge it always used, 70pt down and 20pt in, unless the
-        // system's own insets reach past that: an open foldable held sideways keeps
-        // its status column on the trailing edge, where 20pt in sat underneath it.
+        // Outside the full-bleed area so the button can see the safe area. It sits a
+        // little inside whatever the system reserves at the top and trailing edges
+        // (status bar, Dynamic Island, a foldable's status column held sideways) and
+        // keeps a minimum distance from a bare screen edge, the same rule on every
+        // device and in every orientation.
         .overlay(alignment: .topTrailing) {
             if hasCurrentAsset {
                 GeometryReader { geometry in
                     closeButton
-                        .padding(.top, max(70 - geometry.safeAreaInsets.top, 8))
-                        .padding(.trailing, max(20 - geometry.safeAreaInsets.trailing, 8))
+                        .padding(.top, Self.closeButtonInset(reserved: geometry.safeAreaInsets.top))
+                        .padding(.trailing, Self.closeButtonInset(reserved: geometry.safeAreaInsets.trailing))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 }
             }
@@ -115,6 +116,12 @@ struct DetailView: View {
         .offset(x: edgeNudge)
         .id(currentAsset.localIdentifier)
         .transition(contentTransition)
+    }
+
+    /// Distance from the safe-area edge, so the button ends up `clearance` inside any
+    /// reserved inset, and never nearer than `minimumFromScreenEdge` to the glass.
+    static func closeButtonInset(reserved: CGFloat, clearance: CGFloat = 8, minimumFromScreenEdge: CGFloat = 16) -> CGFloat {
+        max(clearance, minimumFromScreenEdge - reserved)
     }
 
     private var closeButton: some View {
