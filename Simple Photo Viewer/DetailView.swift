@@ -57,12 +57,8 @@ struct DetailView: View {
         ZStack(alignment: .topTrailing) {
             if hasCurrentAsset {
                 content
-                closeButton
             }
         }
-        // Siblings in the ZStack below stay exposed to VoiceOver otherwise, and the
-        // gear under an open photo must not be reachable.
-        .accessibilityAddTraits(.isModal)
         .onAppear {
             guard hasCurrentAsset else {
                 isPresented = false
@@ -80,6 +76,24 @@ struct DetailView: View {
         .background(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .edgesIgnoringSafeArea(.all)
+        // Outside the full-bleed area so the button can see the safe area. Laid out
+        // from the screen edge it always used, 70pt down and 20pt in, unless the
+        // system's own insets reach past that: an open foldable held sideways keeps
+        // its status column on the trailing edge, where 20pt in sat underneath it.
+        .overlay(alignment: .topTrailing) {
+            if hasCurrentAsset {
+                GeometryReader { geometry in
+                    closeButton
+                        .padding(.top, max(70 - geometry.safeAreaInsets.top, 8))
+                        .padding(.trailing, max(20 - geometry.safeAreaInsets.trailing, 8))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
+            }
+        }
+        // After the overlay, so the close button is inside the modal. Siblings below
+        // stay exposed to VoiceOver otherwise, and the gear under an open photo must
+        // not be reachable.
+        .accessibilityAddTraits(.isModal)
         .highPriorityGesture(
             isZoomed ? nil : swipeGesture
         )
@@ -121,8 +135,6 @@ struct DetailView: View {
                 .clipShape(Circle())
         }
         .accessibilityLabel("Close")
-        .padding(.top, 70)
-        .padding(.trailing, 20)
     }
 
     private var contentTransition: AnyTransition {
