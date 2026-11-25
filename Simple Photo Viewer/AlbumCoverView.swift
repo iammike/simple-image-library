@@ -18,6 +18,7 @@ struct AlbumCoverView: View {
     @State private var imageRequestID: PHImageRequestID?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     private var ringWidth: CGFloat { max(3, (size * 0.08).rounded()) }
 
@@ -77,7 +78,7 @@ struct AlbumCoverView: View {
         options.deliveryMode = .opportunistic
         options.resizeMode = .fast
 
-        let scale = UIScreen.main.scale
+        let scale = displayScale
         let target = CGSize(width: size * scale, height: size * scale)
 
         imageRequestID = PHImageManager.default().requestImage(
