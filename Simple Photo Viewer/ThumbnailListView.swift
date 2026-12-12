@@ -21,6 +21,7 @@ struct ThumbnailListView: View {
         GeometryReader { geometry in
             grid(layout: ThumbnailGridLayout(width: geometry.size.width - gridPadding * 2))
         }
+        .modifier(ExtendUnderEmptyTopBar())
     }
 
     private func grid(layout: ThumbnailGridLayout) -> some View {
@@ -61,6 +62,31 @@ struct ThumbnailListView: View {
         }
         .refreshable {
             viewModel.refreshThumbnails()
+        }
+    }
+}
+
+/// Where the system lays toolbars out vertically (iPhone Duo held sideways, or its
+/// outer screen), the bar across the top of this pane still reserves its height but
+/// has nothing in it: its items have gone to the column beside the status bar. Let
+/// the photos start at the top of the screen instead of under an empty black strip.
+/// Elsewhere (iPhone, iPad) nothing changes.
+private struct ExtendUnderEmptyTopBar: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 27.1, *) {
+            Reader(content: content)
+        } else {
+            content
+        }
+    }
+
+    @available(iOS 27.1, *)
+    private struct Reader: View {
+        let content: Content
+        @Environment(\.toolbarVerticalEdge) private var verticalEdge
+
+        var body: some View {
+            content.ignoresSafeArea(.container, edges: verticalEdge == nil ? [] : .top)
         }
     }
 }
