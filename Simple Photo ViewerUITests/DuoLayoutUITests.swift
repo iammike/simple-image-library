@@ -2,27 +2,31 @@
 //  DuoLayoutUITests.swift
 //  Simple Photo ViewerUITests
 //
-//  iPhone Duo puts the status bar in a column down the side of the screen (its outer
-//  screen, and its inner screen held sideways), and the system moves every app's
-//  toolbar buttons into that column. These check that ours go there too, and that
+//  iPhone Duo lays toolbars out vertically: on its outer screen, and on its inner
+//  screen held sideways, the system moves every app's toolbar buttons into a column
+//  down the side of the screen. These check that ours go there too, and that
 //  nothing leaves an empty bar across the top.
 //
-//  The column is found from the system's own status bar, not from coordinates, so
-//  the tests hold in any pose that has one. Where there is none (iPhone, iPad, the
-//  Duo's inner screen held upright) they skip.
+//  The column is found from where the system put the gear, beside the album list
+//  rather than above it, not from coordinates. Tests cannot fold the simulator, so
+//  a run per pose sets the hinge first (Device Hub, or quern's set_hinge) and says
+//  what to expect:
+//
+//    TEST_RUNNER_DUO_ORIENTATION = portrait | landscapeLeft | landscapeRight
+//    TEST_RUNNER_DUO_COLUMN      = 1 where the pose has a toolbar column, 0 where not
+//
+//  Without DUO_COLUMN they skip, so the regular iPhone and iPad runs pass over them.
 //
 
 import XCTest
 
 final class DuoLayoutUITests: ViewerUITestCase {
 
-    /// Tests cannot fold the simulator, so a run per pose sets the hinge first (Device
-    /// Hub, or quern's set_hinge) and says which way up the device is held:
-    /// TEST_RUNNER_DUO_ORIENTATION=landscapeLeft|landscapeRight|portrait. Without it
-    /// the device is held upright, which unfolded shows the inner screen sideways.
+    private var environment: [String: String] { ProcessInfo.processInfo.environment }
+
     private func launch() -> XCUIApplication {
         let orientation: UIDeviceOrientation
-        switch ProcessInfo.processInfo.environment["DUO_ORIENTATION"] {
+        switch environment["DUO_ORIENTATION"] {
         case "landscapeLeft": orientation = .landscapeLeft
         case "landscapeRight": orientation = .landscapeRight
         default: orientation = .portrait
@@ -30,45 +34,78 @@ final class DuoLayoutUITests: ViewerUITestCase {
         return ViewerApp.launch(screen: .viewer, orientation: orientation)
     }
 
-    /// The status bar, when the system shows it as a column rather than a strip
-    /// across the top.
-    private func statusColumn() throws -> CGRect {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let column = springboard.statusBars.allElementsBoundByIndex
-            .map(\.frame)
-            .first { $0.height > $0.width && $0.width > 0 }
-        guard let column else {
-            throw XCTSkip("No vertical status column in this pose; Duo-only layout")
+    /// Whether this pose has a toolbar column, as the run says. The tests skip on a
+    /// run that does not say: the regular iPhone and iPad runs. (SpringBoard's status
+    /// bar is no guide: it reports its frame unrotated on a panel turned sideways.)
+    @discardableResult
+    private func expectsColumn() throws -> Bool {
+        switch environment["DUO_COLUMN"] {
+        case "1": return true
+        case "0": throw XCTSkip("No toolbar column in this pose; the iPhone and iPad tests cover it")
+        default: throw XCTSkip("Duo pose runs only; set TEST_RUNNER_DUO_COLUMN")
         }
-        return column
     }
 
-    private func assertInColumn(_ element: XCUIElement, _ column: CGRect, _ what: String,
-                                file: StaticString = #filePath, line: UInt = #line) {
-        let frame = element.frame
-        XCTAssertTrue(
-            frame.midX >= column.minX && frame.midX <= column.maxX,
-            "\(what) at \(frame) is not in the status column at \(column)",
-            file: file, line: line
-        )
+    /// An album row, standing in for the list's content: the list itself scrolls
+    /// under the column, so its frame is the whole screen.
+    private func albumRow(in app: XCUIApplication) -> CGRect {
+        app.buttons["Fixture Charlie"].firstMatch.frame
     }
 
-    /// The gear goes in the column, under the status items, like any toolbar button.
-    func testGearIsInTheStatusColumn() throws {
+    /// Two panes side by side: albums and their photos, with no tap needed.
+    private func showsTwoPanes(_ app: XCUIApplication) -> Bool {
+        app.waitForThumbnails(atLeast: 1, timeout: 3)
+    }
+
+    /// The column's horizontal extent, from the app's own content. Two panes: from
+    /// where the photo grid ends to the screen's edge. One pane: where the gear sits,
+    /// which must be beside the album rows rather than above them.
+    private func column(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> ClosedRange<CGFloat>? {
+        let window = app.windows.firstMatch.frame
+        if showsTwoPanes(app) {
+            let photos = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == 'Photo'"))
+                .allElementsBoundByIndex.map(\.frame)
+            let gridEnd = photos.map(\.maxX).max() ?? window.maxX
+            XCTAssertLessThan(gridEnd, window.maxX - 30, "The photo grid runs to the edge: no column beside it", file: file, line: line)
+            return gridEnd...window.maxX
+        }
+        let gear = app.buttons["Open Setup"].firstMatch
+        XCTAssertTrue(gear.waitForExistence(timeout: 10), "No gear", file: file, line: line)
+        let list = albumRow(in: app)
+        let g = gear.frame
+        let beside = g.maxX <= list.minX + 1 || g.minX >= list.maxX - 1
+        XCTAssertTrue(beside, "The gear at \(g) is not in a column beside the album rows at \(list)", file: file, line: line)
+        return beside ? (g.minX - 8)...(g.maxX + 8) : nil
+    }
+
+    /// The gear goes in the column like any toolbar button. Two panes keep it at the
+    /// top of the album pane, as Apple lays out a split view's leading pane (and as
+    /// the iPad always has). Where there is no column it stays in the bar above.
+    func testGearIsInTheToolbarColumn() throws {
+        try expectsColumn()
         let app = launch()
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
-        let column = try statusColumn()
-
+        let expected = try expectsColumn()
         let gear = app.buttons["Open Setup"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 10))
-        assertInColumn(gear, column, "The gear")
+
+        if expected && !showsTwoPanes(app) {
+            let list = albumRow(in: app), g = gear.frame
+            XCTAssertTrue(g.maxX <= list.minX + 1 || g.minX >= list.maxX - 1,
+                          "The gear at \(g) is not in a column beside the album rows at \(list)")
+        } else {
+            XCTAssertLessThanOrEqual(gear.frame.maxY, app.staticTexts["Albums"].frame.minY + 1,
+                                     "Expected the gear at the top of the album pane")
+        }
     }
 
-    /// The photo viewer's Close goes in the column too, at the top.
-    func testViewerCloseIsInTheStatusColumn() throws {
+    /// The photo viewer's Close goes in the same column as the gear.
+    func testViewerCloseIsInTheToolbarColumn() throws {
+        try expectsColumn()
         let app = launch()
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
-        let column = try statusColumn()
+        guard try expectsColumn(), let column = column(in: app) else { return }
 
         app.staticTexts["Fixture Charlie"].tap()
         XCTAssertTrue(app.waitForThumbnails(atLeast: 1, timeout: 15))
@@ -76,7 +113,7 @@ final class DuoLayoutUITests: ViewerUITestCase {
 
         let close = app.buttons["Close"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
-        assertInColumn(close, column, "Close")
+        XCTAssertTrue(column.contains(close.frame.midX), "Close at \(close.frame) is not in the column at \(column)")
 
         close.tap()
         XCTAssertTrue(app.waitForDisappearance(of: close, timeout: 10), "Close did not leave the viewer")
@@ -85,9 +122,10 @@ final class DuoLayoutUITests: ViewerUITestCase {
     /// With the bar's buttons gone to the column, the bar across the top of the grid
     /// is empty; the photos start at the top rather than under a black strip.
     func testGridStartsAtTheTopOfTheScreen() throws {
+        try expectsColumn()
         let app = launch()
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
-        _ = try statusColumn()
+        guard try expectsColumn() else { return }
 
         app.staticTexts["Fixture Charlie"].tap()
         XCTAssertTrue(app.waitForThumbnails(atLeast: 1, timeout: 15))
