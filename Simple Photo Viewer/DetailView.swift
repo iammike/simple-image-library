@@ -69,6 +69,9 @@ struct DetailView: View {
         // exposed to VoiceOver otherwise, and the gear under an open photo must not be
         // reachable.
         .accessibilityAddTraits(.isModal)
+        // The viewer is always black, so its controls are always drawn for a dark
+        // background: white on grey glass, as in Photos, whatever the system setting.
+        .environment(\.colorScheme, .dark)
     }
 
     private var viewer: some View {
@@ -125,6 +128,9 @@ struct DetailView: View {
         if #available(iOS 26.0, *) {
             Button(role: .close) { isPresented = false }
                 .accessibilityLabel("Close")
+                // The app's orange accent would otherwise tint the glyph; the system's
+                // own Close (as in Photos) is neutral, white on grey glass.
+                .tint(.primary)
         } else {
             Button { isPresented = false } label: {
                 Image(systemName: "xmark")
