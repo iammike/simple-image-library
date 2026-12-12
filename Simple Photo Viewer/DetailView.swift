@@ -30,8 +30,6 @@ struct DetailView: View {
     @State private var edgeNudge: CGFloat = 0
     private let edgeNudgeDistance: CGFloat = 60
 
-    @AppStorage("visionImpairedCloseButton") private var visionImpairedCloseButton = false
-
     enum SwipeDirection {
         case left, right, none
     }
@@ -54,6 +52,26 @@ struct DetailView: View {
     }
 
     var body: some View {
+        // A navigation container only so Close can be the system's own toolbar button,
+        // the same on every device. Where the system lays toolbars out vertically
+        // (iPhone Duo held sideways, or its outer screen) it goes in the column beside
+        // the status bar, where every app's controls go.
+        NavigationStack {
+            viewer
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        closeButton
+                    }
+                }
+                .toolbarBackground(.hidden, for: .navigationBar)
+        }
+        // Around the toolbar too, so Close is inside the modal. Siblings below stay
+        // exposed to VoiceOver otherwise, and the gear under an open photo must not be
+        // reachable.
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var viewer: some View {
         ZStack(alignment: .topTrailing) {
             if hasCurrentAsset {
                 content
@@ -76,25 +94,6 @@ struct DetailView: View {
         .background(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .edgesIgnoringSafeArea(.all)
-        // Outside the full-bleed area so the button can see the safe area. It sits a
-        // little inside whatever the system reserves at the top and trailing edges
-        // (status bar, Dynamic Island, a foldable's status column held sideways) and
-        // keeps a minimum distance from a bare screen edge, the same rule on every
-        // device and in every orientation.
-        .overlay(alignment: .topTrailing) {
-            if hasCurrentAsset {
-                GeometryReader { geometry in
-                    closeButton
-                        .padding(.top, Self.closeButtonInset(reserved: geometry.safeAreaInsets.top))
-                        .padding(.trailing, Self.closeButtonInset(reserved: geometry.safeAreaInsets.trailing))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                }
-            }
-        }
-        // After the overlay, so the close button is inside the modal. Siblings below
-        // stay exposed to VoiceOver otherwise, and the gear under an open photo must
-        // not be reachable.
-        .accessibilityAddTraits(.isModal)
         .highPriorityGesture(
             isZoomed ? nil : swipeGesture
         )
@@ -118,30 +117,20 @@ struct DetailView: View {
         .transition(contentTransition)
     }
 
-    /// Distance from the safe-area edge, so the button ends up `clearance` inside any
-    /// reserved inset, and never nearer than `minimumFromScreenEdge` to the glass.
-    static func closeButtonInset(reserved: CGFloat, clearance: CGFloat = 8, minimumFromScreenEdge: CGFloat = 16) -> CGFloat {
-        max(clearance, minimumFromScreenEdge - reserved)
-    }
-
+    // Closing removes `content`, which removes whichever media view was showing, which
+    // tears down its own player or cancels its own load in turn -- nothing further to
+    // release from here.
+    @ViewBuilder
     private var closeButton: some View {
-        let buttonSize: CGFloat = visionImpairedCloseButton ? 1.5 : 1.0
-        let buttonOpacity: Double = visionImpairedCloseButton ? 1.0 : 0.7
-
-        // Closing removes `content`, which removes whichever media view was showing,
-        // which tears down its own player or cancels its own load in turn -- nothing
-        // further to release from here.
-        return Button(action: { isPresented = false }) {
-            Image(systemName: "xmark")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24 * buttonSize, height: 24 * buttonSize)
-                .foregroundColor(.black)
-                .padding()
-                .background(Color.gray.opacity(buttonOpacity))
-                .clipShape(Circle())
+        if #available(iOS 26.0, *) {
+            Button(role: .close) { isPresented = false }
+                .accessibilityLabel("Close")
+        } else {
+            Button { isPresented = false } label: {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel("Close")
         }
-        .accessibilityLabel("Close")
     }
 
     private var contentTransition: AnyTransition {

@@ -14,7 +14,6 @@ struct SetupView: View {
     @ObservedObject var viewModel: ViewModel
 
     @AppStorage("readAloudOnTap") private var readAloudOnTap = false
-    @AppStorage("visionImpairedCloseButton") private var visionImpairedCloseButton = false
     @AppStorage("albumNameTextSize") private var albumNameTextSizeRaw = AlbumNameTextSize.defaultValue.rawValue
     /// False until the caregiver has left Setup once. The first visit is part of first
     /// run and needs a clear way out; later visits are a return to a settings screen.
@@ -97,7 +96,6 @@ struct SetupView: View {
     private var displaySection: some View {
         Section {
             Toggle("Read names aloud on tap", isOn: $readAloudOnTap)
-            Toggle("Large media close button", isOn: $visionImpairedCloseButton)
             Picker("Album name text size", selection: $albumNameTextSizeRaw) {
                 ForEach(AlbumNameTextSize.allCases) { size in
                     Text(size.label).tag(size.rawValue)
