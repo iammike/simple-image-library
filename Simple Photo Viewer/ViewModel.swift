@@ -57,6 +57,11 @@ private final class CancellablePhotosRequestState<Value> {
 }
 
 class ViewModel: ObservableObject {
+    /// Shared with `prefetchImage(for:)` so a prefetched photo actually comes back
+    /// warm from `imageUpdates(for:)` instead of starting over -- a plain
+    /// `PHImageManager` has no cache of its own to share between the two calls.
+    private let imageManager = PHCachingImageManager()
+
     @Published var images: [PHAsset] = []
     @Published var albums: [PHAssetCollection] = []
     @Published var albumSettings: [String: AlbumSettings] = [:]
@@ -501,7 +506,7 @@ class ViewModel: ObservableObject {
             options.isNetworkAccessAllowed = true
             options.deliveryMode = .opportunistic
 
-            let requestID = PHImageManager.default().requestImage(
+            let requestID = self.imageManager.requestImage(
                 for: asset,
                 targetSize: PHImageManagerMaximumSize,
                 contentMode: .aspectFit,
@@ -514,10 +519,25 @@ class ViewModel: ObservableObject {
                     continuation.finish()
                 }
             }
-            continuation.onTermination = { _ in
-                PHImageManager.default().cancelImageRequest(requestID)
+            continuation.onTermination = { [imageManager] _ in
+                imageManager.cancelImageRequest(requestID)
             }
         }
+    }
+
+    /// Primes the cache for a photo the caregiver is likely to swipe to next, so
+    /// `imageUpdates(for:)` doesn't have to cold-start a Photos request on every
+    /// swipe -- most noticeable for a large image or a slow iCloud connection.
+    /// Shares `imageManager` with `imageUpdates(for:)`, which is what lets a
+    /// prefetched result actually come back warm instead of starting over.
+    /// Live Photos and videos use their own request APIs, so this only applies to
+    /// plain photos.
+    func prefetchImage(for asset: PHAsset) {
+        guard asset.mediaType == .image, !asset.mediaSubtypes.contains(.photoLive) else { return }
+        let options = PHImageRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .opportunistic
+        imageManager.startCachingImages(for: [asset], targetSize: PHImageManagerMaximumSize, contentMode: .aspectFit, options: options)
     }
 
     /// A single asset's Live Photo. `nil` on failure or cancellation.

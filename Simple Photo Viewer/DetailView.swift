@@ -24,6 +24,11 @@ struct DetailView: View {
     /// place mid-zoom.
     @State private var isZoomed = false
     @State private var swipeDirection: SwipeDirection = .right // initial direction for the first asset loaded
+    /// True for `transitionDelay` after a swipe starts moving to a new index (or
+    /// bouncing off an end), so a fast double-swipe can't land twice before the
+    /// first transition's animation has even started.
+    @State private var isTransitioning = false
+    private let transitionDelay: TimeInterval = 0.1
 
     /// A swipe past either end nudges the picture this far and springs it back, so
     /// the end of the album reads as a bounce rather than as a swipe that failed.
@@ -88,11 +93,15 @@ struct DetailView: View {
             // Only for the asset this view opened on: read again on every swipe would
             // talk over itself and over whatever the caregiver is doing.
             SpeechManager.shared.speak(ReadAloud.spokenDateString(for: currentAsset.creationDate) ?? "")
+            prefetchNextNeighbor()
         }
         .onChange(of: viewModel.images.count) { _, _ in
             if !hasCurrentAsset {
                 isPresented = false
             }
+        }
+        .onChange(of: currentIndex) { _, _ in
+            prefetchNextNeighbor()
         }
         .background(.black)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -170,14 +179,17 @@ struct DetailView: View {
         // Zoom already gates this gesture entirely (see `.highPriorityGesture`
         // above), and each asset's load is owned by its own view now, so nothing
         // here needs to wait on the previous asset's cleanup before moving on.
+        // `isTransitioning` still gates a fast double-swipe, which would otherwise
+        // land twice before the first transition even starts.
         DragGesture()
             .onEnded { gesture in
+                guard !isTransitioning else { return }
                 if gesture.translation.width > 100 {
                     if currentIndex == 0 {
                         bounce(towards: 1)
                     } else {
                         swipeDirection = .right
-                        withAnimation {
+                        beginTransition {
                             currentIndex -= 1
                             isZoomed = false
                         }
@@ -187,12 +199,32 @@ struct DetailView: View {
                         bounce(towards: -1)
                     } else {
                         swipeDirection = .left
-                        withAnimation {
+                        beginTransition {
                             currentIndex += 1
                             isZoomed = false
                         }
                     }
                 }
             }
+    }
+
+    /// Primes the next photo in the list so swiping to it doesn't cold-start its
+    /// load. Always the next index rather than whichever way the caregiver last
+    /// swiped, same as what this replaces -- simplest to reason about, and still
+    /// warm for the common case of paging straight through an album.
+    private func prefetchNextNeighbor() {
+        let nextIndex = currentIndex + 1
+        guard viewModel.images.indices.contains(nextIndex) else { return }
+        viewModel.prefetchImage(for: viewModel.images[nextIndex])
+    }
+
+    private func beginTransition(_ changes: () -> Void) {
+        isTransitioning = true
+        withAnimation {
+            changes()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + transitionDelay) {
+            isTransitioning = false
+        }
     }
 }

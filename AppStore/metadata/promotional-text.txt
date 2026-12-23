@@ -1,0 +1,1 @@
+A safe, read-only photo viewer for children and people with special needs. Setup is inside the app, behind a parental gate.
