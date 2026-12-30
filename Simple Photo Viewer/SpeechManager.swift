@@ -21,6 +21,16 @@ final class SpeechManager {
 
     private init() {}
 
+    /// The language to speak in, or `nil` to leave everything to the system.
+    private var language: String? {
+        ReadAloud.languageOverride { AVSpeechSynthesisVoice(language: $0) != nil }
+    }
+
+    /// The locale to write text in before passing it to `speak(_:)`, so words and voice match.
+    var spokenLocale: Locale {
+        ReadAloud.spokenLocale(language: language)
+    }
+
     /// Speaks the given text aloud when read-aloud is enabled and VoiceOver isn't running.
     func speak(_ text: String) {
         let enabled = UserDefaults.standard.bool(forKey: Self.preferenceKey)
@@ -30,8 +40,7 @@ final class SpeechManager {
         }
         synthesizer.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
-        if let language = ReadAloud.languageOverride() {
-            // Stays nil, the system default, when there is no voice for the language.
+        if let language {
             utterance.voice = AVSpeechSynthesisVoice(language: language)
         }
         synthesizer.speak(utterance)

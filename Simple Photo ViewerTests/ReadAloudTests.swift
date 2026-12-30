@@ -47,35 +47,54 @@ final class ReadAloudTests: XCTestCase {
         Calendar.current.date(from: DateComponents(year: 2024, month: 3, day: 5, hour: 12))!
     }
 
-    func testFrenchUserHearsFrenchDate() {
-        let locale = ReadAloud.spokenLocale(preferredLanguages: ["fr-FR", "en-US"], current: englishInFrance)
+    private func override(_ preferred: [String], current: Locale, hasVoice: Bool = true) -> String? {
+        ReadAloud.languageOverride(preferredLanguages: preferred, current: current) { _ in hasVoice }
+    }
 
+    func testFrenchUserHearsFrenchDate() {
+        let language = override(["fr-FR", "en-US"], current: englishInFrance)
+        let locale = ReadAloud.spokenLocale(language: language, current: englishInFrance)
+
+        XCTAssertEqual(language, "fr-FR")
         XCTAssertEqual(ReadAloud.spokenDateString(for: march5(), locale: locale), "5 mars 2024")
     }
 
-    func testFrenchUserGetsFrenchVoice() {
-        XCTAssertEqual(
-            ReadAloud.languageOverride(preferredLanguages: ["fr-FR", "en-US"], current: englishInFrance),
-            "fr-FR"
-        )
+    func testLanguageWithoutAVoiceIsUnchanged() {
+        // Another language's voice can go silent on a month it can't read.
+        let current = Locale(identifier: "en_RS")
+        let language = override(["sr-RS"], current: current, hasVoice: false)
+
+        XCTAssertNil(language)
+        XCTAssertEqual(ReadAloud.spokenLocale(language: language, current: current), current)
     }
 
     func testEnglishUserIsUnchanged() {
         let current = Locale(identifier: "en_US")
+        let language = override(["en-US", "fr-FR"], current: current)
 
-        XCTAssertNil(ReadAloud.languageOverride(preferredLanguages: ["en-US", "fr-FR"], current: current))
-        XCTAssertEqual(ReadAloud.spokenLocale(preferredLanguages: ["en-US", "fr-FR"], current: current), current)
+        XCTAssertNil(language)
+        XCTAssertEqual(ReadAloud.spokenLocale(language: language, current: current), current)
     }
 
     func testNoPreferredLanguageIsUnchanged() {
-        XCTAssertNil(ReadAloud.languageOverride(preferredLanguages: [], current: englishInFrance))
+        XCTAssertNil(override([], current: englishInFrance))
     }
 
-    func testLanguageChangeKeepsTheUsersCalendar() {
-        let current = Locale(identifier: "en_TH@calendar=buddhist")
-        let locale = ReadAloud.spokenLocale(preferredLanguages: ["th-TH"], current: current)
+    func testLanguageChangeKeepsAChosenCalendar() {
+        let current = Locale(identifier: "en_FR@calendar=buddhist")
+        let locale = ReadAloud.spokenLocale(language: "fr-FR", current: current)
 
-        XCTAssertEqual(locale.language.languageCode, .thai)
+        XCTAssertEqual(locale.calendar.identifier, .buddhist)
+    }
+
+    func testLanguageChangeKeepsTheRegionsCalendar() {
+        // Nothing here names a calendar: Thailand implies the Buddhist one.
+        let current = Locale(identifier: "en_TH")
+        XCTAssertEqual(current.calendar.identifier, .buddhist)
+
+        let locale = ReadAloud.spokenLocale(language: "fr-FR", current: current)
+
+        XCTAssertEqual(locale.language.languageCode, .french)
         XCTAssertEqual(locale.calendar.identifier, .buddhist)
     }
 }
