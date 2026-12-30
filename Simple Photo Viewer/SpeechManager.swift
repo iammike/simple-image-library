@@ -29,6 +29,11 @@ final class SpeechManager {
             return
         }
         synthesizer.stopSpeaking(at: .immediate)
-        synthesizer.speak(AVSpeechUtterance(string: text))
+        let utterance = AVSpeechUtterance(string: text)
+        if let language = ReadAloud.languageOverride() {
+            // Stays nil, the system default, when there is no voice for the language.
+            utterance.voice = AVSpeechSynthesisVoice(language: language)
+        }
+        synthesizer.speak(utterance)
     }
 }

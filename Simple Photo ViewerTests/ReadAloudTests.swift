@@ -37,4 +37,45 @@ final class ReadAloudTests: XCTestCase {
             "March 5, 2024"
         )
     }
+
+    // MARK: - Language
+
+    /// What iOS gives an English-only app on a French device.
+    private let englishInFrance = Locale(identifier: "en_FR")
+
+    private func march5() -> Date {
+        Calendar.current.date(from: DateComponents(year: 2024, month: 3, day: 5, hour: 12))!
+    }
+
+    func testFrenchUserHearsFrenchDate() {
+        let locale = ReadAloud.spokenLocale(preferredLanguages: ["fr-FR", "en-US"], current: englishInFrance)
+
+        XCTAssertEqual(ReadAloud.spokenDateString(for: march5(), locale: locale), "5 mars 2024")
+    }
+
+    func testFrenchUserGetsFrenchVoice() {
+        XCTAssertEqual(
+            ReadAloud.languageOverride(preferredLanguages: ["fr-FR", "en-US"], current: englishInFrance),
+            "fr-FR"
+        )
+    }
+
+    func testEnglishUserIsUnchanged() {
+        let current = Locale(identifier: "en_US")
+
+        XCTAssertNil(ReadAloud.languageOverride(preferredLanguages: ["en-US", "fr-FR"], current: current))
+        XCTAssertEqual(ReadAloud.spokenLocale(preferredLanguages: ["en-US", "fr-FR"], current: current), current)
+    }
+
+    func testNoPreferredLanguageIsUnchanged() {
+        XCTAssertNil(ReadAloud.languageOverride(preferredLanguages: [], current: englishInFrance))
+    }
+
+    func testLanguageChangeKeepsTheUsersCalendar() {
+        let current = Locale(identifier: "en_TH@calendar=buddhist")
+        let locale = ReadAloud.spokenLocale(preferredLanguages: ["th-TH"], current: current)
+
+        XCTAssertEqual(locale.language.languageCode, .thai)
+        XCTAssertEqual(locale.calendar.identifier, .buddhist)
+    }
 }
