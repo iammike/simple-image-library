@@ -92,8 +92,7 @@ struct DetailView: View {
             }
             // Only for the asset this view opened on: read again on every swipe would
             // talk over itself and over whatever the caregiver is doing.
-            let speech = SpeechManager.shared
-            speech.speak(ReadAloud.spokenDateString(for: currentAsset.creationDate, locale: speech.spokenLocale) ?? "")
+            SpeechManager.shared.speak { ReadAloud.spokenDateString(for: currentAsset.creationDate, locale: $0) }
             prefetchNextNeighbor()
         }
         .onChange(of: viewModel.images.count) { _, _ in
