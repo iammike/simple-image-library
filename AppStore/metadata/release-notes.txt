@@ -1,3 +1,7 @@
+Photo dates read aloud are now spoken in your device's language when iOS has a voice for it, instead of always in English.
+
+Also new in 2.1:
+
 A caregiver can now pin an album's cover to a photo of their choosing, instead of it always following the newest one added.
 
 The album color ring no longer offers an orange that was too close to the app's own accent color.

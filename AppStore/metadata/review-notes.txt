@@ -11,5 +11,8 @@ After granting photo access, the app shows onboarding and then opens Setup direc
 PHOTO ACCESS
 The app requests full photo library access because it lists the user's albums; it only reads. It never writes to, deletes from, or shares the library. There is no read-only access level in PhotoKit.
 
+WHAT CHANGED IN 2.1.1
+With read-aloud on, a photo's date is now spoken in the device's language when iOS has a voice for it, instead of always in English.
+
 WHAT CHANGED IN 2.1
 A caregiver can pin an album's cover to a specific photo instead of it always following the newest one (in Setup, tap an album's cover thumbnail). An album color that collided with the app's own accent color was retired; existing albums using it migrate automatically. The full-screen photo/video/Live Photo viewer was rewritten for reliability (async loading, proper request cancellation on a fast swipe). Runs well on iPhone Duo, folded or unfolded.

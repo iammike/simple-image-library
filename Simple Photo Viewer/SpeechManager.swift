@@ -21,14 +21,32 @@ final class SpeechManager {
 
     private init() {}
 
+    /// The language to speak in, or `nil` to leave everything to the system.
+    private var language: String? {
+        ReadAloud.languageOverride { AVSpeechSynthesisVoice(language: $0) != nil }
+    }
+
     /// Speaks the given text aloud when read-aloud is enabled and VoiceOver isn't running.
     func speak(_ text: String) {
+        speak { _ in text }
+    }
+
+    /// Speaks text written for the locale it is handed, so the words match the voice.
+    /// Nothing is looked up or written unless it will be spoken: the first voice lookup
+    /// after launch is slow enough to notice.
+    func speak(_ text: (Locale) -> String?) {
         let enabled = UserDefaults.standard.bool(forKey: Self.preferenceKey)
-        guard ReadAloud.shouldSpeak(enabled: enabled, voiceOverRunning: UIAccessibility.isVoiceOverRunning),
-              !text.isEmpty else {
+        guard ReadAloud.shouldSpeak(enabled: enabled, voiceOverRunning: UIAccessibility.isVoiceOverRunning) else {
             return
         }
+        let language = self.language
+        guard let text = text(ReadAloud.spokenLocale(language: language)), !text.isEmpty else { return }
+
         synthesizer.stopSpeaking(at: .immediate)
-        synthesizer.speak(AVSpeechUtterance(string: text))
+        let utterance = AVSpeechUtterance(string: text)
+        if let language {
+            utterance.voice = AVSpeechSynthesisVoice(language: language)
+        }
+        synthesizer.speak(utterance)
     }
 }
