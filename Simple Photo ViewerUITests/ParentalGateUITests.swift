@@ -11,6 +11,21 @@ import XCTest
 
 final class ParentalGateUITests: ViewerUITestCase {
 
+    /// A tap used to do nothing, so adults took the gear for broken. It now says how
+    /// to get in, and still does not open the gate.
+    func testShortTapExplainsTheHold() throws {
+        let app = ViewerApp.launch(screen: .viewer)
+        XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
+
+        app.buttons["Open Setup"].firstMatch.tap()
+
+        XCTAssertTrue(
+            app.staticTexts["Hold for 3 seconds to open Setup"].waitForExistence(timeout: 5),
+            "A tap on the gear did not explain the hold"
+        )
+        XCTAssertFalse(app.staticTexts["Adult Check"].exists, "A tap opened the parental gate")
+    }
+
     func testPressAndHoldThenCorrectAnswerOpensSetup() throws {
         let app = ViewerApp.launch(screen: .viewer)
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
@@ -28,7 +43,7 @@ final class ParentalGateUITests: ViewerUITestCase {
         let app = ViewerApp.launch(screen: .viewer)
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
 
-        app.navigationBars.buttons["Open Setup"].tap()
+        app.buttons["Open Setup"].firstMatch.tap()
 
         XCTAssertFalse(
             app.staticTexts["Adult Check"].waitForExistence(timeout: 3),
@@ -41,7 +56,7 @@ final class ParentalGateUITests: ViewerUITestCase {
         let app = ViewerApp.launch(screen: .viewer)
         XCTAssertTrue(app.staticTexts["Albums"].waitForExistence(timeout: 20))
 
-        app.navigationBars.buttons["Open Setup"].press(forDuration: 3.5)
+        app.buttons["Open Setup"].firstMatch.press(forDuration: 3.5)
         XCTAssertTrue(app.staticTexts["Adult Check"].waitForExistence(timeout: 10))
 
         // 99 cannot be the sum of two single digits.

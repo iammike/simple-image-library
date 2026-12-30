@@ -41,12 +41,13 @@ extension XCUIApplication {
     /// specific to the bar. A coordinate tap uses the frame directly and goes through.
     func finishSetup(file: StaticString = #filePath, line: UInt = #line) {
         let setupBar = navigationBars["Setup"]
-        let done = setupBar.buttons["Done"]
+        // Anywhere, not only in the bar: on iPhone Duo it is in the vertical column.
+        let done = buttons["Done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 10), "No Done in Setup", file: file, line: line)
 
         for attempt in 1...3 {
             done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            if waitForDisappearance(of: setupBar, timeout: 3) { return }
+            if waitForDisappearance(of: setupBar, timeout: 3) || waitForDisappearance(of: done, timeout: 1) { return }
             print("finishSetup: Done tap \(attempt) did not close Setup; retrying")
         }
 
@@ -89,7 +90,9 @@ extension XCUIApplication {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let gear = navigationBars.buttons["Open Setup"]
+        // Anywhere, not only in a navigation bar: on iPhone Duo toolbar buttons sit in
+        // the vertical column beside the status bar.
+        let gear = buttons["Open Setup"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 15), "No gear in the toolbar", file: file, line: line)
         gear.press(forDuration: holdDuration)
 

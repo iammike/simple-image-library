@@ -38,7 +38,10 @@ final class LayoutUITests: ViewerUITestCase {
             "The album list is still on screen"
         )
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // The system's back button, wherever the system put it: in the bar, or on
+        // iPhone Duo in the vertical column beside the status bar.
+        let back = app.buttons["BackButton"].firstMatch
+        (back.exists ? back : app.navigationBars.buttons.element(boundBy: 0)).tap()
         XCTAssertTrue(
             app.staticTexts["Albums"].waitForExistence(timeout: 10),
             "Back did not return to the album list"

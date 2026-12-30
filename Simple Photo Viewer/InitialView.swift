@@ -326,8 +326,6 @@ struct InitialView: View {
                 accessibilityCardHeader
                 Divider()
                 accessibilityOptionRow(icon: "speaker.wave.2.fill", text: "Read names aloud on tap")
-                Divider()
-                accessibilityOptionRow(icon: "xmark.circle.fill", text: "Large media close button")
             }
             .background(Color(UIColor.secondarySystemBackground))
             .cornerRadius(12)
